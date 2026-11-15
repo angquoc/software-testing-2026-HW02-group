@@ -1,7 +1,7 @@
-# HW02 Domain Testing on EShop: Repo chung của nhóm
+# EShop Software Testing: Repo chung của nhóm (HW02 Domain Testing, HW04 Automation Testing)
 
-Repo này **chỉ dùng cho GitHub Issues** (bug report của cả nhóm) và bảng phân công feature.
-Bài làm của mỗi người nằm ở **repo cá nhân riêng** (xem mục 2).
+Repo này **chỉ dùng cho GitHub Issues** (bug report của cả nhóm ở HW02 và HW04) và bảng phân công feature.
+Bài làm của mỗi người nằm ở **repo cá nhân riêng** (xem mục 2). Phần riêng của HW04 ở mục 6.
 
 - SUT: [EShop](https://github.com/ttbhanh/eshop-sut)
 - Đặc tả (oracle): `README.md` của repo EShop
@@ -151,3 +151,13 @@ Ví dụ một issue đầy đủ: `bug`, `severity: medium`, `platform: web`, `
   (`setup_guide.md` của EShop ghi mật khẩu admin `admin123` là **sai**, mật khẩu đúng trong DB là `Admin123!`).
 - Reset dữ liệu trước mỗi đợt test: `cd backend && node database.js`.
 - Mobile: Sửa `API_URL` trong `frontend-mobile/App.js` thành IP LAN của máy mình. Điện thoại và máy tính dùng chung Wi-Fi.
+
+---
+
+## 6. HW04 Automation Testing
+
+- **Feature:** Đề HW04 yêu cầu tự động hóa lại đúng 3 feature Web của HW02 (Pool A, B, C) theo bảng phân công ở mục 1. Pool D (Mobile) không dùng ở HW04.
+- **Issues:** Bug tìm được ở HW04 báo ở repo này, dùng cùng template **Bug report**, cùng quy ước tiêu đề và label ở mục 4. Mục 2 và mục 3 vẫn áp dụng: Bài HW04 nằm ở repo cá nhân riêng.
+- **Label `hw: HW04`:** Gắn thêm cho mọi issue mới của HW04, để lọc trang Issues khi chụp ảnh nộp bài. Màu `#0E8A16`.
+- **`technique`:** Gắn theo kỹ thuật (EP hoặc BVA) của test case HW02 mà script tự động hóa.
+- **Bug đã có issue từ HW02:** Không tạo issue mới. Bình luận vào issue cũ: Tên script, trình duyệt, kết quả assertion, ảnh chụp, và ghi rõ "HW04".

@@ -1,5 +1,5 @@
 name: Bug report
-description: Báo lỗi tìm được khi kiểm thử EShop (HW02 – Domain Testing)
+description: "Báo lỗi tìm được khi kiểm thử EShop (HW02: Domain Testing, HW04: Automation Testing)"
 title: "[MSSV][FR-xx][Web|Admin|Mobile] "
 labels: ["bug"]
 body:
