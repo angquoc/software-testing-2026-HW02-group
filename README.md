@@ -1,7 +1,7 @@
-# EShop Software Testing: Repo chung của nhóm (HW02 Domain Testing, HW04 Automation Testing)
+# EShop Software Testing: Repo chung của nhóm (HW02 Domain Testing, HW04 Automation Testing, HW05 Performance Testing)
 
-Repo này **chỉ dùng cho GitHub Issues** (bug report của cả nhóm ở HW02 và HW04) và bảng phân công feature.
-Bài làm của mỗi người nằm ở **repo cá nhân riêng** (xem mục 2). Phần riêng của HW04 ở mục 6.
+Repo này **chỉ dùng cho GitHub Issues** (bug report của cả nhóm ở HW02, HW04 và HW05) và bảng phân công.
+Bài làm của mỗi người nằm ở **repo cá nhân riêng** (xem mục 2). Phần riêng của HW04 ở mục 6, của HW05 ở mục 7.
 
 - SUT: [EShop](https://github.com/ttbhanh/eshop-sut)
 - Đặc tả (oracle): `README.md` của repo EShop
@@ -161,3 +161,136 @@ Ví dụ một issue đầy đủ: `bug`, `severity: medium`, `platform: web`, `
 - **Label `hw: HW04`:** Gắn thêm cho mọi issue mới của HW04, để lọc trang Issues khi chụp ảnh nộp bài. Màu `#0E8A16`.
 - **`technique`:** Gắn theo kỹ thuật (EP hoặc BVA) của test case HW02 mà script tự động hóa.
 - **Bug đã có issue từ HW02:** Không tạo issue mới. Bình luận vào issue cũ: Tên script, trình duyệt, kết quả assertion, ảnh chụp, và ghi rõ "HW04".
+
+---
+
+## 7. HW05 Performance Testing
+
+Đề: `2026.HW05.Performance Testing_En.pdf` (mục `§` bên dưới là mục của đề). Hạn nộp: 13:00 thứ Tư 02/12/2026.
+Đặc tả: `README.md` và `api_specification.md` của repo EShop. Các mục 2 đến 5 ở trên vẫn áp dụng, trừ những điểm ghi khác trong mục này.
+
+### 7.1 Phân công workflow
+
+Quy tắc (đề §5 và Task 1):
+
+- Mỗi người chọn đúng 1 workflow end-to-end. Cả 3 test plan Load, Stress, Spike của người đó chạy cùng workflow này.
+- Workflow phải phủ đủ 3 nhóm endpoint: Auth-heavy, read-heavy, transactional.
+- Không ai được trùng workflow với người khác. Vì workflow nào cũng phải đăng nhập (giỏ hàng và thanh toán cần JWT), nhóm hiểu "không trùng" là: Hai workflow bất kỳ khác nhau ở ít nhất 2 trong 3 nhóm endpoint.
+- Chọn trong file `HW05_Chon_workflow_Nhom.xlsx` (gửi kèm khi chia việc): Sheet "Chọn workflow", cột "Người chọn". Sheet "Kiểm tra" phải báo "Đã chọn 1 workflow" cho cả 3 người, sau đó chép kết quả vào bảng dưới.
+- Muốn tự đề xuất workflow ngoài 6 dòng có sẵn: Điền dòng "Tự đề xuất" trong file Excel, tự kiểm tra quy tắc trên, báo cả nhóm trước khi chốt.
+
+6 workflow có sẵn (các bước, dữ liệu CSV, chỗ khó khi chạy tải ở file Excel):
+
+| Mã | Workflow | Auth-heavy | Read-heavy | Transactional | Mức độ |
+|---|---|---|---|---|---|
+| W1 | Xem hàng rồi mua ngay | `POST /api/login` | `GET /api/products`, `GET /api/products/:id` | `POST /api/cart`, `GET /api/cart`, `POST /api/checkout` | Nhẹ |
+| W2 | Tìm kiếm và dùng mã giảm giá | `POST /api/login` | `GET /api/categories`, `GET /api/products?search=` | `POST /api/cart`, `POST /api/apply-coupon`, `POST /api/checkout`, `POST /api/coupon-usage` | Nặng |
+| W3 | Khách mới đăng ký rồi mua | `POST /api/register`, `POST /api/login`, `GET /api/users/me` | `GET /api/products/:id`, `GET /api/orders/:id` | `POST /api/cart`, `POST /api/checkout` | Vừa |
+| W4 | Đặt đơn rồi hủy | `POST /api/login`, `PUT /api/users/me` | `GET /api/products`, `GET /api/orders/my-orders` | `POST /api/cart`, `POST /api/checkout`, `PUT /api/orders/:id/cancel` | Vừa |
+| W5 | Khách đặt hàng, admin xác nhận | `POST /api/login` (khách và admin) | `GET /api/products/:id`, `GET /api/admin/orders` | `POST /api/cart`, `POST /api/checkout`, `PUT /api/admin/orders/:id/status` | Nặng |
+| W6 | Quên mật khẩu rồi mua | `POST /api/forgot-password`, `POST /api/reset-password`, `POST /api/login` | `GET /api/products?search=`, `GET /api/products/:id` | `POST /api/cart`, `POST /api/checkout` | Nặng |
+
+W1 trùng ví dụ của đề. Policy môn học ghi: Chọn việc quá đơn giản thì điểm tối đa bị giới hạn. Nên cân bằng mức độ giữa các thành viên.
+
+| Thành viên | MSSV | Workflow | Mức độ | Ngày chốt |
+|---|---|---|---|---|
+| Trần Thanh An | 23120017 | | | |
+| Hồ Thùy Hương | 23120046 | | | |
+| Nguyễn Thị Ánh Ngọc | 23120061 | W3 Khách mới đăng ký rồi mua | Vừa | 29/11/2026 |
+
+Muốn đổi lựa chọn thì báo cả nhóm trước, sửa file Excel, sau đó sửa bảng này.
+
+### 7.2 Repo cá nhân
+
+- Đề §14 yêu cầu nộp link repo public chứa test plan và file dữ liệu: Để Private khi làm, chuyển Public lúc nộp.
+- Không gửi cho nhau test plan (`.jmx`), file CSV, file `.jtl`, prompt, prompt log hay Agent Skill.
+- Đề §11: Tên test plan, file `.jtl`, video và hardware report phải là của chính mình, chạy trên máy của mình. Hostname trong hardware report phải khớp các bài trước.
+
+### 7.3 Quy ước commit
+
+Dùng định dạng ở mục 3, với phạm vi và bước của HW05 dưới đây. Đề §12 yêu cầu mỗi bước một commit (ví dụ: Từng test plan, phần phân tích AI, phần đề xuất).
+
+| Phạm vi | Bước | Nội dung | Ví dụ |
+|---|---|---|---|
+| `T1` | `design` | Workload model, tham số từng kịch bản, ngưỡng đạt | `[T1][design] Add workload model and scenario parameters` |
+| `T1` | `data` | File CSV dữ liệu | `[T1][data] Add CSV test data for accounts and products` |
+| `T1` | `env` | Hardware report, bảng cấu hình, phiên bản công cụ | `[T1][env] Add hardware report and spec table` |
+| `T1` | `video` | Link video demo | `[T1][video] Add demo video links` |
+| `T1` | `bugs` | Bug report, ảnh trang Issues | `[T1][bugs] Report bugs found under load` |
+| `Load`, `Stress`, `Spike`, `Soak` | `plan` | Test plan bản AI sinh, lưu nguyên văn | `[Load][plan] Add AI-generated load test plan` |
+| `Load`, `Stress`, `Spike`, `Soak` | `review` | Test plan đã review và sửa, bảng "Thay đổi so với bản AI" | `[Load][review] Fix think time and add response assertions` |
+| `Load`, `Stress`, `Spike`, `Soak` | `run` | File `.jtl`, HTML report, ảnh JMeter và resource monitor, các bước reset khóa tài khoản | `[Spike][run] Add spike run logs, HTML report and screenshots` |
+| `Load`, `Stress`, `Spike`, `Soak` | `result` | Kết luận số liệu (với `Soak`: Ngưỡng chịu tải) | `[Soak][result] Record endurance threshold` |
+| `T2` | `analysis` | Bản phân tích AI viết từ `.jtl`, lưu nguyên văn | `[T2][analysis] Add AI analysis of JTL logs` |
+| `T2` | `review` | Chỗ AI đọc sai, giá trị đúng trích từ `.jtl` | `[T2][review] Correct misread percentiles with raw values` |
+| `T2` | `optimize` | Đề xuất tối ưu của AI, phân loại feasible hay hallucinated | `[T2][optimize] Classify AI optimization proposals` |
+| `T3` | `proposal` | Mô hình continuous performance testing, đánh đổi | `[T3][proposal] Add continuous performance testing proposal` |
+| `T3` | `flowchart` | Flow chart | `[T3][flowchart] Add pipeline flow chart` |
+
+Commit không thuộc task nào dùng mục 3.2 (`[setup]`, `[skill]`, `[report]`, `[forms]`).
+
+### 7.4 GitHub Issues
+
+Bug của HW05 báo ở repo này, dùng template Bug report (chọn nền tảng "API (backend)").
+
+- Ai báo: Mỗi người báo bug trên các endpoint thuộc workflow của mình. Endpoint có trong workflow của nhiều người (`POST /api/login`, `POST /api/cart`, `POST /api/checkout`): Ai gặp trước thì tạo issue, người sau bình luận thêm số liệu của mình.
+- Bug đã có issue (ví dụ #90, #91 về khóa tài khoản, #14 về giỏ hàng không được xóa sau thanh toán): Không tạo issue mới. Bình luận vào issue cũ, ghi rõ "HW05", kịch bản, số thread, ảnh và số liệu.
+- Bug chức năng thật (lỗi response, crash, sai chức năng) là bắt buộc báo. Issue hiệu năng (độ trễ cao, error rate cao) được khuyến khích, không có cũng không bị trừ (đề Task 1).
+
+Tiêu đề:
+
+```
+[MSSV][FR-xx][API][Load|Stress|Spike|Soak] Mô tả ngắn: Hành vi sai so với đặc tả hoặc số liệu vượt ngưỡng
+```
+
+Ví dụ (giả định, chỉ minh họa cách viết; `2312xxxx` thay cho MSSV thật):
+
+- `[2312xxxx][FR-xx][API][Stress] <endpoint> trả 500 khi số thread vượt <n>`
+- `[2312xxxx][FR-xx][API][Soak] RAM của backend tăng liên tục trong <n> phút ở tải ổn định`
+
+Label: Dùng tiếp `severity: *` và `pool: *`. Không dùng `technique: *` (kỹ thuật của HW02). Thêm các label sau:
+
+| Label | Ý nghĩa | Màu |
+|---|---|---|
+| `hw: HW05` | Issue của HW05, để lọc trang Issues khi chụp ảnh nộp bài | `#0E8A16` |
+| `platform: api` | Lỗi thấy ở backend API, không qua giao diện | `#1D76DB` |
+| `scenario: load` / `scenario: stress` / `scenario: spike` / `scenario: soak` | Kịch bản làm lộ lỗi | `#5319E7` |
+| `kind: performance` | Issue hiệu năng (độ trễ, error rate, tài nguyên), không phải sai chức năng | `#F9D0C4` |
+
+Mỗi issue gắn đủ: 1 `severity` + 1 `pool` + `platform: api` + ít nhất 1 `scenario` + `hw: HW05`. Issue hiệu năng gắn thêm `kind: performance`.
+
+Chọn severity cho HW05: Đi lần lượt từng câu hỏi, gặp câu trả lời "Có" đầu tiên thì dừng.
+
+1. Backend dừng hẳn, mất hoặc hỏng dữ liệu, hay ghi sai dữ liệu khi nhiều người dùng cùng lúc? Chọn `severity: critical`.
+2. Lỗi response hoặc sai chức năng xảy ra ngay ở mức tải dự kiến (kịch bản Load)? Chọn `severity: high`.
+3. Lỗi chỉ xuất hiện khi vượt tải dự kiến (Stress, Spike), hoặc độ trễ vượt ngưỡng đã đặt ở mức tải dự kiến? Chọn `severity: medium`.
+4. Chỉ chậm hơn ngưỡng khi vượt xa tải dự kiến, không có lỗi response? Chọn `severity: low`.
+
+Bằng chứng trong issue:
+
+- Ít nhất 1 ảnh thấy rõ lỗi: Listener hoặc HTML report của JMeter, kèm resource monitor nếu lỗi liên quan tài nguyên.
+- Tên test plan, số thread, ramp-up, thời điểm chạy, tên file `.jtl`, các dòng `.jtl` liên quan (mã response, thời gian).
+- Bug chức năng thấy dưới tải thì nên tái hiện thêm bằng một request đơn lẻ (curl hoặc Postman) để chắc không do tải gây ra.
+- Báo nhầm (lỗi do môi trường, do test plan sai, máy quá tải vì chạy chung JMeter): Close as not planned và ghi lý do.
+
+### 7.5 Môi trường EShop cho HW05
+
+Các điểm dưới đây đọc từ mã backend commit `85af3ba` (`backend/server.js`, `backend/database.js`).
+
+- Chỉ cần chạy backend: `cd backend && node server.js`, cổng `3000`. Perf test gọi thẳng API, không cần Web và Admin.
+- Mỗi lần khởi động backend, DB bị xóa sạch và seed lại: 2 tài khoản ở mục 5, 3 danh mục, 5 sản phẩm (id 1 đến 5), 4 mã giảm giá, 0 đơn hàng. Tài khoản tự đăng ký sẽ mất sau mỗi lần restart, nên test plan phải tự đăng ký lại tài khoản trong CSV (ví dụ bằng setUp Thread Group gọi `POST /api/register`). Cột email không có ràng buộc duy nhất, nên đăng ký lại cùng email không báo lỗi.
+- `node database.js` cũng reset DB như trên, nhưng giỏ hàng lưu trong RAM của tiến trình backend nên chỉ mất khi restart backend.
+- Khóa tài khoản trong mã khác đặc tả: Mỗi lần sai mật khẩu bộ đếm tăng 2, nên sai lần thứ 2 là bị khóa (đặc tả: Sai 3 lần), và khóa 180 giây (đặc tả: 30 giây). Đã có issue #90, #91.
+- Reset khóa tài khoản giữa các lần chạy, chọn một trong ba cách:
+  1. Chờ hơn 180 giây.
+  2. Restart backend. Mất luôn tài khoản đã đăng ký và đơn hàng.
+  3. Chỉ xóa trạng thái khóa, giữ nguyên dữ liệu (chạy ở thư mục `backend`):
+     ```
+     python -c "import sqlite3; c=sqlite3.connect('database.sqlite'); c.execute('UPDATE users SET login_attempts=0, locked_until=NULL'); c.commit()"
+     ```
+     Lệnh đã thử đúng trên bản sao DB, chưa thử khi backend đang chạy. Ai thử trước thì ghi kết quả vào đây.
+- Nhiều thread dùng chung một tài khoản mà có bước cố tình sai mật khẩu thì các thread sẽ khóa lẫn nhau. Workflow W5 có 1 tài khoản admin duy nhất nên rủi ro này cao nhất.
+- Giỏ hàng trên server không được xóa sau thanh toán (issue #14), nên chạy càng lâu thì giỏ của mỗi tài khoản càng dài và RAM của backend tăng. Nên theo dõi khi chạy soak.
+- Web frontend không gọi `POST /api/cart` (giỏ hàng nằm ở phía trình duyệt) và gửi `total_amount` từ client khi thanh toán. Test plan gọi API giỏ hàng là gọi đúng endpoint backend có, nhưng không giống hệt luồng của Web; ghi rõ điều này trong report.
+- JWT không có hạn dùng, nên mỗi thread đăng nhập một lần rồi dùng token cho cả lượt chạy cũng được.
+- JMeter và backend chạy chung một máy nên tranh CPU và RAM của nhau. Ghi điều này vào phần giới hạn của report.

@@ -1,6 +1,6 @@
 name: Bug report
-description: "Báo lỗi tìm được khi kiểm thử EShop (HW02: Domain Testing, HW04: Automation Testing)"
-title: "[MSSV][FR-xx][Web|Admin|Mobile] "
+description: "Báo lỗi tìm được khi kiểm thử EShop (HW02: Domain Testing, HW04: Automation Testing, HW05: Performance Testing)"
+title: "[MSSV][FR-xx][Web|Admin|Mobile|API] "
 labels: ["bug"]
 body:
   - type: input
@@ -25,13 +25,14 @@ body:
         - Web
         - Web Admin
         - Mobile
+        - API (backend)
     validations:
       required: true
   - type: input
     id: testcase
     attributes:
       label: Test case phát hiện lỗi
-      description: Mã test case trong báo cáo cá nhân
+      description: "HW02, HW04: Mã test case trong báo cáo cá nhân. HW05: Tên test plan, số thread, tên file .jtl"
       placeholder: "FR09-BVA-03"
     validations:
       required: true
