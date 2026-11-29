@@ -288,7 +288,7 @@ Các điểm dưới đây đọc từ mã backend commit `85af3ba` (`backend/se
      ```
      python -c "import sqlite3; c=sqlite3.connect('database.sqlite'); c.execute('UPDATE users SET login_attempts=0, locked_until=NULL'); c.commit()"
      ```
-     Lệnh đã thử đúng trên bản sao DB, chưa thử khi backend đang chạy. Ai thử trước thì ghi kết quả vào đây.
+     Lệnh đã thử đúng trên bản sao DB và khi backend đang chạy (29/11/2026): Tài khoản bị khóa trả 403, chạy lệnh xong đăng nhập lại được 200.
 - Nhiều thread dùng chung một tài khoản mà có bước cố tình sai mật khẩu thì các thread sẽ khóa lẫn nhau. Workflow W5 có 1 tài khoản admin duy nhất nên rủi ro này cao nhất.
 - Giỏ hàng trên server không được xóa sau thanh toán (issue #14), nên chạy càng lâu thì giỏ của mỗi tài khoản càng dài và RAM của backend tăng. Nên theo dõi khi chạy soak.
 - Web frontend không gọi `POST /api/cart` (giỏ hàng nằm ở phía trình duyệt) và gửi `total_amount` từ client khi thanh toán. Test plan gọi API giỏ hàng là gọi đúng endpoint backend có, nhưng không giống hệt luồng của Web; ghi rõ điều này trong report.
