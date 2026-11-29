@@ -195,7 +195,7 @@ W1 trùng ví dụ của đề. Policy môn học ghi: Chọn việc quá đơn 
 | Thành viên | MSSV | Workflow | Mức độ | Ngày chốt |
 |---|---|---|---|---|
 | Trần Thanh An | 23120017 | | | |
-| Hồ Thùy Hương | 23120046 | | | |
+| Hồ Thùy Hương | 23120046 | W6 Quên mật khẩu rồi mua | Nặng | 29/11/2026 |
 | Nguyễn Thị Ánh Ngọc | 23120061 | W3 Khách mới đăng ký rồi mua | Vừa | 29/11/2026 |
 
 Muốn đổi lựa chọn thì báo cả nhóm trước, sửa file Excel, sau đó sửa bảng này.
