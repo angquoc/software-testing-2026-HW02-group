@@ -1,7 +1,7 @@
-# EShop Software Testing: Repo chung của nhóm (HW02 Domain Testing, HW04 Automation Testing, HW05 Performance Testing)
+# EShop Software Testing: Repo chung của nhóm (HW02 Domain Testing, HW04 Automation Testing, HW05 Performance Testing, HW06 API Testing)
 
-Repo này **chỉ dùng cho GitHub Issues** (bug report của cả nhóm ở HW02, HW04 và HW05) và bảng phân công.
-Bài làm của mỗi người nằm ở **repo cá nhân riêng** (xem mục 2). Phần riêng của HW04 ở mục 6, của HW05 ở mục 7.
+Repo này **chỉ dùng cho GitHub Issues** (bug report của cả nhóm ở HW02, HW04, HW05 và HW06) và bảng phân công.
+Bài làm của mỗi người nằm ở **repo cá nhân riêng** (xem mục 2). Phần riêng của HW04 ở mục 6, của HW05 ở mục 7, của HW06 ở mục 8.
 
 - SUT: [EShop](https://github.com/ttbhanh/eshop-sut)
 - Đặc tả (oracle): `README.md` của repo EShop
@@ -294,3 +294,122 @@ Các điểm dưới đây đọc từ mã backend commit `85af3ba` (`backend/se
 - Web frontend không gọi `POST /api/cart` (giỏ hàng nằm ở phía trình duyệt) và gửi `total_amount` từ client khi thanh toán. Test plan gọi API giỏ hàng là gọi đúng endpoint backend có, nhưng không giống hệt luồng của Web; ghi rõ điều này trong report.
 - JWT không có hạn dùng, nên mỗi thread đăng nhập một lần rồi dùng token cho cả lượt chạy cũng được.
 - JMeter và backend chạy chung một máy nên tranh CPU và RAM của nhau. Ghi điều này vào phần giới hạn của report.
+
+---
+
+## 8. HW06 API Testing
+
+Đề: `2026.HW06.API Testing_En.pdf` (mục `§` bên dưới là mục của đề). Hạn nộp: 13:00 thứ Tư 09/12/2026.
+Đặc tả: `README.md` (SRS, có SEC-01 đến SEC-07 ở mục 9) và `api_specification.md` của repo EShop. Các mục 2 đến 5 ở trên vẫn áp dụng, trừ những điểm ghi khác trong mục này.
+
+### 8.1 Phân công feature
+
+Quy tắc (đề §5):
+
+- Mỗi người chọn 3 API: 1 feature Pool A, 1 Pool B, 1 Pool C. Không dùng Pool D (Mobile).
+- Nhóm hiểu một API là một feature (FR) cùng nhóm endpoint của nó.
+- Đề cấm trùng bộ ba API. Nhóm dùng quy tắc chặt hơn: Mỗi FR chỉ một người.
+- Test case chỉ nhắm vào nhóm endpoint của FR mình chọn. Gọi endpoint của FR khác để chuẩn bị dữ liệu (đăng nhập lấy token, tạo đơn, đổi trạng thái đơn) thì được.
+- Chọn trong file `HW06_Chon_feature_Nhom.xlsx` (gửi kèm khi chia việc): Sheet "Chọn feature", cột "Người chọn". Sheet "Kiểm tra" phải báo "Hợp lệ" cho cả 3 người, sau đó chép kết quả vào bảng dưới.
+- Không chọn FR mà SRS không nêu trạng thái nào (FR-05, FR-06), vì đề §6.1 bắt test case mỗi API phủ chuyển trạng thái. Nên có ít nhất 1 FR có máy trạng thái (FR-02, FR-03, FR-10, FR-18).
+- FR-12 và FR-13 không có trong danh sách: FR-12 là phần bảo mật của mọi API Pool C, FR-13 không có API riêng.
+
+Nhóm endpoint của từng FR (lấy từ `backend/server.js`, commit `85af3ba`):
+
+| Pool | FR | Nhóm endpoint |
+|---|---|---|
+| A | FR-01 Đăng ký | `POST /api/register` |
+| A | FR-02 Đăng nhập & khóa tài khoản | `POST /api/login` |
+| A | FR-03 Quên & đặt lại mật khẩu | `POST /api/forgot-password`, `POST /api/reset-password` |
+| A | FR-04 Hồ sơ cá nhân | `GET /api/users/me`, `PUT /api/users/me` |
+| B | FR-07 Giỏ hàng | `GET /api/cart`, `POST /api/cart` |
+| B | FR-08 Thanh toán | `POST /api/checkout` |
+| B | FR-09 Mã giảm giá | `POST /api/apply-coupon`, `POST /api/coupon-usage` |
+| B | FR-10 Trạng thái đơn hàng (hủy đơn) | `PUT /api/orders/:id/cancel` |
+| B | FR-11 Lịch sử đơn hàng | `GET /api/orders/my-orders`, `GET /api/orders/:id` |
+| C | FR-14 Quản lý danh mục | `GET`, `POST /api/categories`, `PUT`, `DELETE /api/categories/:id` |
+| C | FR-15 Quản lý sản phẩm | `POST /api/products`, `PUT`, `DELETE /api/products/:id` |
+| C | FR-16 Import sản phẩm | `POST /api/admin/import-products` |
+| C | FR-17 Quản lý mã giảm giá | `GET /api/coupons`, `POST /api/admin/coupons`, `DELETE /api/admin/coupons/:id` |
+| C | FR-18 Quản lý đơn hàng (admin) | `GET /api/admin/orders`, `PUT /api/admin/orders/:id/status` |
+| C | FR-19 Quản lý người dùng | `GET /api/admin/users`, `DELETE /api/admin/users/:id` |
+
+| Thành viên | MSSV | Pool A | Pool B | Pool C | Ngày chốt |
+|---|---|---|---|---|---|
+| Trần Thanh An | 23120017 | | | | |
+| Hồ Thùy Hương | 23120046 | | | | |
+| Nguyễn Thị Ánh Ngọc | 23120061 | FR-01 Đăng ký | FR-07 Giỏ hàng | FR-18 Quản lý đơn hàng (admin) | 06/12/2026 |
+
+Muốn đổi lựa chọn thì báo cả nhóm trước, sửa file Excel, sau đó sửa bảng này.
+
+### 8.2 Repo cá nhân
+
+- Đề §14 yêu cầu nộp link repo public chứa collection, script và report: Để Private khi làm, chuyển Public lúc nộp.
+- Không gửi cho nhau Postman collection, environment, file dữ liệu, workflow CI, prompt, prompt log hay Agent Skill.
+- Đề §11: Ba thứ sau phải là của chính mình, không do AI tạo hay làm giả:
+  - Ảnh console của pre-request script có header `X-Student-Id: <MSSV>`.
+  - Output Newman có hostname là máy mình (`localhost` hoặc `127.0.0.1`).
+  - Sơ đồ AI test generator, tự vẽ.
+
+### 8.3 Quy ước commit
+
+Dùng định dạng ở mục 3. Đề §12 yêu cầu mỗi bước một commit, gồm generation, audit, extension, execution của từng API.
+
+| Phạm vi | Bước | Nội dung | Ví dụ |
+|---|---|---|---|
+| `<Pool>-<FR>` (ví dụ `A-FR01`) | `gen` | Test case AI sinh, lưu nguyên văn | `[A-FR01][gen] Add AI-generated test cases` |
+| `<Pool>-<FR>` | `audit` | Nhãn VALID / INVALID / INCOMPLETE, lý do, bản sửa | `[A-FR01][audit] Label and correct AI test cases` |
+| `<Pool>-<FR>` | `extend` | Test case tự thêm, lý do AI bỏ sót | `[A-FR01][extend] Add test cases the AI missed` |
+| `<Pool>-<FR>` | `run` | Request trong collection, Newman HTML report | `[A-FR01][run] Add Newman run and HTML report` |
+| `<Pool>-<FR>` | `bugs` | Bug report, ảnh trang Issues | `[A-FR01][bugs] Report bugs found by API tests` |
+| `CI` | `pipeline` | Workflow GitHub Actions chạy Newman | `[CI][pipeline] Run Newman on every push` |
+| `CI` | `pass` | Commit mẫu có lần chạy pass hết | `[CI][pass] Run the regression subset with all tests passing` |
+| `CI` | `fail` | Commit mẫu có lần chạy fail đúng 1 test case | `[CI][fail] Add a test case that fails on the checkout total` |
+| `CI` | `report` | CI/CD report, ảnh, link các lần chạy | `[CI][report] Add CI/CD report with run links` |
+| `spec` | `gen`, `audit` | (Tùy chọn) Đặc tả OpenAPI và bản audit | `[spec][audit] Audit AI-generated OpenAPI file` |
+
+Commit không thuộc phạm vi nào dùng mục 3.2 (`[setup]`, `[skill]`, `[report]`, `[forms]`).
+
+### 8.4 GitHub Issues
+
+Bug của HW06 báo ở repo này, dùng template Bug report, chọn nền tảng "API (backend)".
+
+- Ai báo: Mỗi người báo bug trên nhóm endpoint của FR mình chọn.
+- Bug đã có issue (ví dụ #44 đến #49, #60 đến #69, #85, #87, #121): Không tạo issue mới. Bình luận vào issue cũ, ghi rõ "HW06", tên request trong collection, ảnh Postman hoặc Newman.
+- Đề §6.5: Mỗi issue có ảnh. Báo cả bug AI bỏ sót (tìm ra nhờ test case tự thêm).
+
+Tiêu đề:
+
+```
+[MSSV][FR-xx][API] Mô tả ngắn: Hành vi sai so với đặc tả
+```
+
+Ví dụ (giả định, chỉ minh họa cách viết): `[2312xxxx][FR-xx][API] PUT /api/... trả 200 khi user thường gọi API admin`
+
+Label: Dùng tiếp `severity: *` (cách chọn ở mục 4.3) và `pool: *`, cùng `platform: api`. Thêm các label sau:
+
+| Label | Ý nghĩa | Màu |
+|---|---|---|
+| `hw: HW06` | Issue của HW06, để lọc trang Issues khi chụp ảnh nộp bài | `#0E8A16` |
+| `technique: state` | Tìm ra nhờ test case chuyển trạng thái | `#5319E7` |
+| `technique: security` | Tìm ra nhờ test case bảo mật (SEC-01 đến SEC-07, IDOR, leo quyền) | `#5319E7` |
+| `technique: schema` | Tìm ra nhờ kiểm schema của response | `#5319E7` |
+| `ai: missed` | Chỉ test case tự thêm mới tìm ra, test case AI sinh bỏ sót | `#F9D0C4` |
+
+Test case phân hoạch miền dùng `technique: EP` hoặc `technique: BVA` như cũ.
+
+Mỗi issue gắn đủ: 1 `severity` + 1 `pool` + `platform: api` + ít nhất 1 `technique` + `hw: HW06`. Bug AI bỏ sót gắn thêm `ai: missed`.
+
+Bằng chứng trong issue:
+
+- Ít nhất 1 ảnh thấy rõ lỗi: Request và response trong Postman, hoặc dòng fail trong Newman HTML report.
+- Mã test case, tên request trong collection, method, URL, body gửi đi, mã response, body nhận về.
+
+### 8.5 Môi trường EShop cho HW06
+
+Các điểm ở mục 7.5 vẫn đúng: Chỉ cần backend, mỗi lần khởi động DB bị xóa và seed lại, khóa tài khoản khác đặc tả, giỏ hàng nằm trong RAM. Thêm cho HW06:
+
+- Base URL `http://localhost:3000`. Đề §11 chấp nhận `localhost` hoặc `127.0.0.1` trong output Newman.
+- Trạng thái đơn hàng: DB seed không có đơn nào. Test chuyển trạng thái phải tự tạo đơn (thêm giỏ, thanh toán) rồi dùng `PUT /api/admin/orders/:id/status` để đưa đơn tới trạng thái cần test.
+- CI trên GitHub Actions: Runner phải tự clone EShop, cài và chạy backend trước khi chạy Newman.
+- Postman monitor và mock server chạy trên cloud của Postman nên không gọi được `localhost`. Monitor có thể chạy vào mock server.
