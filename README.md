@@ -336,7 +336,7 @@ Nhóm endpoint của từng FR (lấy từ `backend/server.js`, commit `85af3ba`
 
 | Thành viên | MSSV | Pool A | Pool B | Pool C | Ngày chốt |
 |---|---|---|---|---|---|
-| Trần Thanh An | 23120017 | | | | |
+| Trần Thanh An | 23120017 | FR-02 Đăng nhập & khóa tài khoản | FR-09 Mã giảm giá | FR-16 Import sản phẩm từ CSV | 08/12/2026 |
 | Hồ Thùy Hương | 23120046 | | | | |
 | Nguyễn Thị Ánh Ngọc | 23120061 | FR-01 Đăng ký | FR-07 Giỏ hàng | FR-18 Quản lý đơn hàng (admin) | 06/12/2026 |
 
